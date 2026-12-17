@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Profit Calculator</title>
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#151e30;
+  --panel2:#1d2940;
+  --green:#55e6a5;
+  --text:#f4f7ff;
+  --muted:#91a0b9;
+  --border:#2b3850;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  padding:24px 16px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+main {max-width:850px;margin:auto}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+}
+.logo {font-size:23px;font-weight:bold}
+.logo span {color:var(--green)}
+select,input {
+  background:#10192a;
+  border:1px solid var(--border);
+  color:white;
+  padding:12px;
+  border-radius:9px;
+  width:100%;
+  font-size:15px;
+}
+button {
+  background:var(--green);
+  color:#07150f;
+  border:0;
+  border-radius:9px;
+  padding:12px 17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover {filter:brightness(1.08)}
+.tabs {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.tabs button {
+  background:var(--panel);
+  color:var(--muted);
+}
+.tabs button.active {
+  background:var(--green);
+  color:#07150f;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px;
+  margin-bottom:15px;
+}
+h1 {font-size:30px;margin:0 0 8px}
+h2 {font-size:19px;margin:0 0 18px}
+p {color:var(--muted);line-height:1.5}
+label {
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  margin:15px 0 7px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-top:18px;
+}
+.stat {
+  background:var(--panel2);
+  padding:15px;
+  border-radius:12px;
+  min-width:0;
+}
+.stat small {color:var(--muted)}
+.stat strong {
+  display:block;
+  color:var(--green);
+  font-size:23px;
+  margin-top:8px;
+  overflow-wrap:anywhere;
+}
+.big {
+  color:var(--green);
+  font-size:36px;
+  font-weight:bold;
+  margin:12px 0;
+}
+.barrow {margin:17px 0}
+.barlabel {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:13px;
+  margin-bottom:7px;
+}
+.track {
+  height:10px;
+  background:#28354b;
+  border-radius:20px;
+  overflow:hidden;
+}
+.fill {
+  height:100%;
+  background:var(--green);
+  border-radius:20px;
+}
+.note {font-size:12px;color:var(--muted)}
+.hidden {display:none}
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
+@media(max-width:550px) {
+  .grid,.stats {grid-template-columns:1fr}
+  h1 {font-size:25px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo">PC <span>PROFIT</span></div>
+  <select id="lang" style="width:auto">
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+  </select>
+</header>
+<div class="card">
+  <h1 id="heading">Калькулятор ПК</h1>
+  <p id="subtitle">Рассчитывай расходы на электричество и примерную прибыль своего оборудования.</p>
+</div>
+<nav class="tabs">
+  <button class="active" data-tab="electric" id="tab1">Электричество</button>
+  <button data-tab="profit" id="tab2">Прибыль</button>
+  <button data-tab="compare" id="tab3">Сравнение</button>
+</nav>
+<section id="electric" class="card">
+  <h2 id="electricTitle">Расходы на электричество</h2>
+  <div class="grid">
+    <div>
+      <label id="powerLabel">Мощность устройства (Вт)</label>
+      <input id="power" type="number" min="0" value="150">
+    </div>
+    <div>
+      <label id="hoursLabel">Часов работы в день</label>
+      <input id="hours" type="number" min="0" max="24" value="24">
+    </div>
+    <div>
+      <label id="priceLabel">Цена электричества (€/кВт·ч)</label>
+      <input id="price" type="number" min="0" step="0.01" value="0.15">
+    </div>
+    <div>
+      <label id="daysLabel">Дней работы</label>
+      <input id="days" type="number" min="0" value="30">
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small id="dailyLabel">За день</small><strong id="daily">0 €</strong></div>
+    <div class="stat"><small id="monthlyLabel">За месяц</small><strong id="monthly">0 €</strong></div>
+    <div class="stat"><small id="yearlyLabel">За год</small><strong id="yearly">0 €</strong></div>
+  </div>
+</section>
+<section id="profit" class="card hidden">
+  <h2 id="profitTitle">Расчёт прибыли</h2>
+  <p id="profitDesc">Введи предполагаемый доход и расходы.</p>
+  <div class="grid">
+    <div>
+      <label id="incomeLabel">Доход за день (€)</label>
+      <input id="income" type="number" min="0" step="0.01" value="1">
+    </div>
+    <div>
+      <label id="expenseLabel">Дополнительные расходы за день (€)</label>
+      <input id="expense" type="number" min="0" step="0.01" value="0">
+    </div>
+  </div>
+  <div class="stat" style="margin-top:20px">
+    <small id="netLabel">Прибыль за день после электричества</small>
+    <div class="big" id="net">0 €</div>
+    <p id="profitMonth">За месяц: 0 €</p>
+  </div>
+  <p class="note" id="profitNote">Это математическая оценка, а не гарантия дохода.</p>
+</section>
+<section id="compare" class="card hidden">
+  <h2 id="compareTitle">Сравнение двух устройств</h2>
+  <p id="compareDesc">Сравни ежедневные расходы на электричество.</p>
+  <div class="grid">
+    <div>
+      <label id="device1Label">Устройство 1 (Вт)</label>
+      <input id="device1" type="number" min="0" value="150">
+    </div>
+    <div>
+      <label id="device2Label">Устройство 2 (Вт)</label>
+      <input id="device2" type="number" min="0" value="250">
+    </div>
+  </div>
+  <div class="barrow">
+    <div class="barlabel"><span>Device 1</span><strong id="cost1">0 €</strong></div>
+    <div class="track"><div class="fill" id="bar1"></div></div>
+  </div>
+  <div class="barrow">
+    <div class="barlabel"><span>Device 2</span><strong id="cost2">0 €</strong></div>
+    <div class="track"><div class="fill" id="bar2"></div></div>
+  </div>
+  <p id="saving">Разница: 0 € в день</p>
+</section>
+<footer>
+  PC Profit Calculator · Version 1.0
+  <br>Calculations are estimates.
+</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let lang = localStorage.getItem('pcLang') || 'ru';
+const words = {
+ru:{
+heading:'Калькулятор ПК',
+subtitle:'Рассчитывай расходы на электричество и примерную прибыль своего оборудования.',
+tabs:['Электричество','Прибыль','Сравнение'],
+electric:'Расходы на электричество',
+power:'Мощность устройства (Вт)',
+hours:'Часов работы в день',
+price:'Цена электричества (€/кВт·ч)',
+days:'Дней работы',
+daily:'За день',monthly:'За месяц',yearly:'За год',
+profit:'Расчёт прибыли',
+profitDesc:'Введи предполагаемый доход и расходы.',
+income:'Доход за день (€)',
+expense:'Дополнительные расходы за день (€)',
+net:'Прибыль за день после электричества',
+compare:'Сравнение двух устройств',
+compareDesc:'Сравни ежедневные расходы на электричество.',
+device1:'Устройство 1 (Вт)',device2:'Устройство 2 (Вт)',
+note:'Это математическая оценка, а не гарантия дохода.'
+},
+en:{
+heading:'PC Calculator',
+subtitle:'Calculate electricity costs and estimated equipment profit.',
+tabs:['Electricity','Profit','Compare'],
+electric:'Electricity costs',
+power:'Device power (Watts)',
+hours:'Working hours per day',
+price:'Electricity price (€/kWh)',
+days:'Working days',
+daily:'Daily',monthly:'Monthly',yearly:'Yearly',
+profit:'Profit calculator',
+profitDesc:'Enter estimated income and expenses.',
+income:'Daily income (€)',
+expense:'Additional daily expenses (€)',
+net:'Daily profit after electricity',
+compare:'Compare two devices',
+compareDesc:'Compare daily electricity costs.',
+device1:'Device 1 (Watts)',device2:'Device 2 (Watts)',
+note:'This is a mathematical estimate, not guaranteed income.'
+}
+};
+function n(id) {
+  return Math.max(0,Number($(id).value)||0);
+}
+function money(value) {
+  return value.toFixed(2)+' €';
+}
+function electricity() {
+  const daily=n('power')/1000*n('hours')*n('price');
+  $('daily').textContent=money(daily);
+  $('monthly').textContent=money(daily*30);
+  $('yearly').textContent=money(daily*365);
+  return daily;
+}
+function profit() {
+  const result=n('income')-n('expense')-electricity();
+  $('net').textContent=money(result);
+  $('profitMonth').textContent=
+    (lang==='ru'?'За месяц: ':'Monthly: ')+money(result*30);
+}
+function compare() {
+  const a=n('device1')/1000*n('hours')*n('price');
+  const b=n('device2')/1000*n('hours')*n('price');
+  const max=Math.max(a,b,0.001);
+  $('cost1').textContent=money(a);
+  $('cost2').textContent=money(b);
+  $('bar1').style.width=(a/max*100)+'%';
+  $('bar2').style.width=(b/max*100)+'%';
+  $('saving').textContent=
+    (lang==='ru'?'Разница: ':'Difference: ')+money(Math.abs(a-b))+
+    (lang==='ru'?' в день':' per day');
+}
+function translate() {
+  const w=words[lang];
+  $('heading').textContent=w.heading;
+  $('subtitle').textContent=w.subtitle;
+  $('tab1').textContent=w.tabs[0];
+  $('tab2').textContent=w.tabs[1];
+  $('tab3').textContent=w.tabs[2];
+  $('electricTitle').textContent=w.electric;
+  $('powerLabel').textContent=w.power;
+  $('hoursLabel').textContent=w.hours;
+  $('priceLabel').textContent=w.price;
+  $('daysLabel').textContent=w.days;
+  $('dailyLabel').textContent=w.daily;
+  $('monthlyLabel').textContent=w.monthly;
+  $('yearlyLabel').textContent=w.yearly;
+  $('profitTitle').textContent=w.profit;
+  $('profitDesc').textContent=w.profitDesc;
+  $('incomeLabel').textContent=w.income;
+  $('expenseLabel').textContent=w.expense;
+  $('netLabel').textContent=w.net;
+  $('compareTitle').textContent=w.compare;
+  $('compareDesc').textContent=w.compareDesc;
+  $('device1Label').textContent=w.device1;
+  $('device2Label').textContent=w.device2;
+  $('profitNote').textContent=w.note;
+  calculate();
+}
+function calculate() {
+  electricity();
+  profit();
+  compare();
+}
+document.querySelectorAll('input').forEach(el=>{
+  const saved=localStorage.getItem('pc_'+el.id);
+  if(saved!==null) el.value=saved;
+  el.addEventListener('input',()=>{
+    localStorage.setItem('pc_'+el.id,el.value);
+    calculate();
+  });
+});
+document.querySelectorAll('[data-tab]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['electric','profit','compare'].forEach(id=>{
+      $(id).classList.toggle('hidden',id!==btn.dataset.tab);
+    });
+  });
+});
+$('lang').value=lang;
+$('lang').addEventListener('change',()=>{
+  lang=$('lang').value;
+  localStorage.setItem('pcLang',lang);
+  translate();
+});
+translate();
+</script>
+</body>
+</html>
